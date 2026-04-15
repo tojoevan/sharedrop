@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sharedrop 享印 - 极简灵感归档</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            background-color: #f9fafb; 
+            font-family: 'Inter', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; 
+            color: #334155; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- 核心配色 --- */
+        .text-accent { color: #ea580c; }
+        .bg-accent { background-color: #ea580c; }
+        .text-slate-heavy { color: #0f172a; }
+
+        /* --- 文字 Logo 定制设计 --- */
+        .logo-container {
+            display: flex;
+            align-items: baseline;
+            cursor: pointer;
+            user-select: none;
+        }
+        .logo-share { font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -0.05em; }
+        .logo-drop { font-size: 1.6rem; font-weight: 400; color: #ea580c; margin-left: -0.02em; letter-spacing: -0.05em; }
+        .logo-zh { 
+            font-size: 0.9rem; 
+            font-weight: 300; 
+            color: #94a3b8; 
+            margin-left: 0.6rem; 
+            letter-spacing: 0.3em; 
+            position: relative;
+            top: -1px;
+        }
+
+        /* --- CSS 交互动效 --- */
+
+        /* 入场动画 */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-item {
+            opacity: 0;
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* 标题动态下划线 */
+        .hover-underline {
+            position: relative;
+            display: inline-block;
+            transition: color 0.3s ease;
+        }
+        .hover-underline::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #ea580c;
+            transform-origin: bottom right;
+            transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .group:hover .hover-underline { color: #ea580c; }
+        .group:hover .hover-underline::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        /* 呼吸圆点 */
+        .status-dot { transition: all 0.4s ease; }
+        .group:hover .status-dot {
+            background-color: #ea580c;
+            box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.12);
+            transform: scale(1.2);
+        }
+
+        /* 图片高级灰处理 */
+        .img-premium {
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            filter: grayscale(1) brightness(0.9);
+        }
+        .group:hover .img-premium {
+            filter: grayscale(0) brightness(1);
+            transform: scale(1.04);
+        }
+
+        /* 隐藏滚动条 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-200/50 px-4 sm:px-8 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="logo-container">
+                <span class="logo-share">share</span><span class="logo-drop">drop</span>
+                <span class="logo-zh">享印</span>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <div class="hidden md:flex space-x-10 text-[11px] font-bold tracking-[0.2em] uppercase text-slate-400">
+                    <a href="#" class="hover:text-accent transition-colors">归档</a>
+                    <a href="#" class="hover:text-accent transition-colors">实验室</a>
+                </div>
+                <button class="bg-accent text-white px-6 py-2 rounded-full hover:bg-orange-700 transition-all shadow-lg shadow-orange-500/20 text-xs font-bold tracking-tighter italic active:scale-95">
+                    + new drop
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+            
+            <section class="col-span-1 lg:col-span-8 order-1">
+                
+                <div class="flex flex-col sm:flex-row justify-between items-end gap-4 mb-12">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tighter italic">当下所见</h2>
+                        <p class="text-slate-400 text-[10px] mt-1 font-bold uppercase tracking-[0.3em]">Curation of the moment</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" placeholder="探索灵感..." 
+                               class="w-full bg-slate-100 border-none rounded-full py-2.5 pl-5 pr-10 focus:ring-2 focus:ring-orange-500/10 outline-none text-sm transition-all">
+                        <i class="fa-solid fa-search absolute right-4 top-3.5 text-slate-300 text-xs"></i>
+                    </div>
+                </div>
+
+                <div class="lg:hidden mb-12 overflow-x-auto no-scrollbar flex gap-3 pb-2 animate-item delay-1">
+                    <a href="#" class="flex-shrink-0 bg-white border border-orange-200 text-accent px-5 py-2 rounded-full text-xs font-bold shadow-sm">设计美学</a>
+                    <a href="#" class="flex-shrink-0 bg-white border border-slate-200 text-slate-500 px-5 py-2 rounded-full text-xs font-medium">深度思考</a>
+                    <a href="#" class="flex-shrink-0 bg-white border border-slate-200 text-slate-500 px-5 py-2 rounded-full text-xs font-medium">技术前瞻</a>
+                    <a href="#" class="flex-shrink-0 bg-white border border-orange-200 text-accent px-5 py-2 rounded-full text-xs font-bold ml-2">效率黑核</a>
+                    <a href="#" class="flex-shrink-0 bg-white border border-slate-200 text-slate-500 px-5 py-2 rounded-full text-xs font-medium">数字考古</a>
+                </div>
+
+                <div class="space-y-16">
+                    
+                    <article class="group animate-item delay-1">
+                        <div class="flex items-start gap-6 transition-transform duration-300 lg:group-hover:translate-x-3">
+                            <div class="status-dot mt-3 w-1.5 h-1.5 rounded-full bg-slate-300 flex-shrink-0"></div>
+                            <div class="flex-1 min-w-0">
+                                <a href="#" class="text-xl font-bold text-slate-900 block leading-snug tracking-tight">
+                                    <span class="hover-underline">享印品牌理念：在碎片化时代，捕捉有价值的数字印记</span>
+                                </a>
+                                <p class="mt-2 text-slate-500 text-[15px] leading-relaxed">
+                                    <span class="text-accent font-bold tracking-tighter">#品牌动态</span>
+                                    <span class="mx-2 text-slate-200">/</span>
+                                    sharedrop 不仅是一个链接归档工具，更是一个灵感过滤网，帮助你在信息洪流中留下深切的“享印”。
+                                </p>
+                                <div class="mt-4 flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <span>刚才</span>
+                                    <div class="flex gap-4 lowercase tracking-normal">
+                                        <a href="#" class="hover:text-accent transition-colors">编辑</a>
+                                        <a href="#" class="hover:text-red-400 transition-colors">删除</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="group animate-item delay-2">
+                        <div class="flex items-start gap-6 transition-transform duration-300 lg:group-hover:translate-x-3">
+                            <div class="status-dot mt-3 w-1.5 h-1.5 rounded-full bg-slate-300 flex-shrink-0"></div>
+                            <div class="flex-1">
+                                <div class="flex flex-col md:flex-row justify-between gap-8">
+                                    <div class="flex-1 min-w-0 order-2 md:order-1">
+                                        <a href="#" class="text-xl font-bold text-slate-900 block leading-snug tracking-tight">
+                                            <span class="hover-underline">无声的奢华：石板灰在数字界面中的应用研究</span>
+                                        </a>
+                                        <p class="mt-2 text-slate-500 text-[15px] leading-relaxed line-clamp-2">
+                                            <span class="text-accent font-bold tracking-tighter">#交互色彩</span>
+                                            <span class="mx-2 text-slate-200">/</span>
+                                            通过非饱和度的灰度层级，构建出理智且不失温度的视觉空间。
+                                        </p>
+                                        <div class="mt-4 flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                            <span>2小时前</span>
+                                            <div class="flex gap-4 lowercase tracking-normal font-semibold">
+                                                <a href="#" class="hover:text-accent transition-colors">编辑</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-shrink-0 order-1 md:order-2 overflow-hidden rounded bg-slate-100">
+                                        <img src="https://images.unsplash.com/photo-1510674485131-dc88d96369b4?w=600&h=300&fit=crop" 
+                                             class="w-full md:w-48 h-48 md:h-32 object-cover img-premium shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+            <aside class="hidden lg:block lg:col-span-4 border-l border-slate-200/50 pl-12 order-2 animate-item delay-2">
+                <h2 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-[0.4em] mb-12">目录索引</h2>
+                
+                <div class="space-y-4">
+                    <div class="py-6 border-b border-slate-100 flex flex-wrap gap-x-6 gap-y-4">
+                        <a href="#" class="text-accent text-[14px] font-bold tracking-tight hover:underline">前沿技术</a> 
+                        <a href="#" class="text-slate-500 hover:text-accent text-[14px] transition-all">人工智能</a>
+                        <a href="#" class="text-slate-500 hover:text-accent text-[14px] transition-all">低代码</a>
+                    </div>
+                    <div class="py-6 border-b border-slate-100 flex flex-wrap gap-x-6 gap-y-4">
+                        <a href="#" class="text-accent text-[14px] font-bold tracking-tight hover:underline">审美指南</a>
+                        <a href="#" class="text-slate-500 hover:text-accent text-[14px] transition-all">极简主义</a>
+                        <a href="#" class="text-slate-500 hover:text-accent text-[14px] transition-all">建筑设计</a>
+                    </div>
+                    <div class="py-6 border-b border-slate-100 flex flex-wrap gap-x-6 gap-y-4">
+                        <a href="#" class="text-accent text-[14px] font-bold tracking-tight hover:underline">效率核心</a>
+                        <a href="#" class="text-slate-500 hover:text-accent text-[14px] transition-all">知识管理</a>
+                        <a href="#" class="text-slate-500 hover:text-accent text-[14px] transition-all">习惯养成</a>
+                    </div>
+                </div>
+
+                <div class="pt-12">
+                    <a href="#" class="group/all text-[11px] font-bold text-slate-900 uppercase tracking-widest flex items-center gap-4 transition-all">
+                        查看完整索引 
+                        <span class="h-[1px] w-8 bg-slate-900 group-hover/all:w-16 group-hover/all:bg-accent transition-all duration-500"></span>
+                    </a>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-8 py-20 border-t border-slate-100 mt-20 text-center animate-item delay-3">
+        <p class="text-slate-300 text-[10px] font-bold uppercase tracking-[0.5em]">
+            sharedrop collective &middot; 享印实验室 &copy; 2026
+        </p>
+    </footer>
+
+</body>
+</html>

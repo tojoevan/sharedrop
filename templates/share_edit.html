@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑分享 - sharedrop 享印</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+        .logo-share { font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -0.05em; }
+        .logo-drop { font-size: 1.6rem; font-weight: 400; color: #ea580c; margin-left: -0.02em; letter-spacing: -0.05em; }
+        .logo-zh { font-size: 0.9rem; font-weight: 300; color: #94a3b8; margin-left: 0.6rem; letter-spacing: 0.3em; }
+        .text-accent { color: #ea580c; }
+        .bg-accent { background-color: #ea580c; }
+        .form-input { width: 100%; padding: 14px 18px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px; transition: all 0.3s ease; background: white; }
+        .form-input:focus { outline: none; border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1); }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+        .form-textarea { min-height: 120px; resize: vertical; }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-200/50 px-4 sm:px-8 py-4">
+        <div class="max-w-2xl mx-auto flex justify-between items-center">
+            <a href="{{ url_for('index') }}" class="flex items-baseline cursor-pointer">
+                <span class="logo-share">share</span><span class="logo-drop">drop</span>
+                <span class="logo-zh">享印</span>
+            </a>
+            <a href="{{ url_for('index') }}" class="text-slate-400 hover:text-accent text-sm transition-colors">
+                ← 返回
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-2xl mx-auto px-4 py-12">
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tighter italic mb-8">编辑分享</h1>
+
+        <form method="POST" class="space-y-6">
+            <!-- Type Selection -->
+            <div>
+                <label class="form-label">类型</label>
+                <div class="flex gap-4">
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="type" value="link" {% if share.type == 'link' %}checked{% endif %} class="sr-only peer">
+                        <div class="peer-checked:border-accent peer-checked:text-accent p-4 border border-slate-200 rounded-xl text-center transition-all hover:border-slate-300">
+                            <i class="fa-solid fa-link text-lg mb-2"></i>
+                            <div class="font-semibold text-sm">链接</div>
+                        </div>
+                    </label>
+                    <label class="flex-1 cursor-pointer">
+                        <input type="radio" name="type" value="idea" {% if share.type == 'idea' %}checked{% endif %} class="sr-only peer">
+                        <div class="peer-checked:border-accent peer-checked:text-accent p-4 border border-slate-200 rounded-xl text-center transition-all hover:border-slate-300">
+                            <i class="fa-solid fa-lightbulb text-lg mb-2"></i>
+                            <div class="font-semibold text-sm">灵感</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- URL -->
+            <div id="url-field">
+                <label class="form-label">网址</label>
+                <input type="url" name="url" class="form-input" placeholder="https://example.com" value="{{ share.url or '' }}">
+            </div>
+
+            <!-- Title -->
+            <div>
+                <label class="form-label">标题</label>
+                <input type="text" name="title" class="form-input" placeholder="给这个分享起个标题" value="{{ share.title or '' }}">
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="form-label">描述</label>
+                <textarea name="description" class="form-input form-textarea" placeholder="简短描述一下这个分享...">{{ share.description or '' }}</textarea>
+            </div>
+
+            <!-- Content (for ideas) -->
+            <div id="content-field" {% if share.type != 'idea' %}class="hidden"{% endif %}>
+                <label class="form-label">内容</label>
+                <textarea name="content" class="form-input form-textarea" placeholder="写下你的灵感...">{{ share.content or '' }}</textarea>
+            </div>
+
+            <!-- Image URL -->
+            <div>
+                <label class="form-label">图片 URL <span class="text-slate-400 font-normal">(可选)</span></label>
+                <input type="url" name="image_url" class="form-input" placeholder="https://example.com/image.jpg" value="{{ share.image_url or '' }}">
+            </div>
+
+            <!-- Tags -->
+            <div>
+                <label class="form-label">标签 <span class="text-slate-400 font-normal">(用逗号分隔)</span></label>
+                <input type="text" name="tags" class="form-input" placeholder="设计, 技术, 灵感" value="{{ share.tags or '' }}">
+            </div>
+
+            <!-- Submit -->
+            <div class="flex gap-4 pt-4">
+                <button type="submit" class="flex-1 bg-accent text-white py-4 rounded-xl font-bold text-sm tracking-tight hover:bg-orange-700 transition-all shadow-lg shadow-orange-500/20 active:scale-[0.98]">
+                    保存修改
+                </button>
+                <a href="{{ url_for('index') }}" class="px-8 py-4 border border-slate-200 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-100 transition-all">
+                    取消
+                </a>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.querySelectorAll('input[name="type"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const urlField = document.getElementById('url-field');
+                const contentField = document.getElementById('content-field');
+                if (this.value === 'idea') {
+                    urlField.classList.add('hidden');
+                    contentField.classList.remove('hidden');
+                } else {
+                    urlField.classList.remove('hidden');
+                    contentField.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

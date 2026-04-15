@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sharedrop 享印 - 极简灵感归档</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            background-color: #f9fafb; 
+            font-family: 'Inter', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; 
+            color: #334155; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .text-accent { color: #ea580c; }
+        .bg-accent { background-color: #ea580c; }
+        .text-slate-heavy { color: #0f172a; }
+
+        .logo-container { display: flex; align-items: baseline; cursor: pointer; user-select: none; }
+        .logo-share { font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -0.05em; }
+        .logo-drop { font-size: 1.6rem; font-weight: 400; color: #ea580c; margin-left: -0.02em; letter-spacing: -0.05em; }
+        .logo-zh { font-size: 0.9rem; font-weight: 300; color: #94a3b8; margin-left: 0.6rem; letter-spacing: 0.3em; position: relative; top: -1px; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-item { opacity: 0; animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        .hover-underline { position: relative; display: inline-block; transition: color 0.3s ease; }
+        .hover-underline::after {
+            content: ''; position: absolute; width: 100%; transform: scaleX(0);
+            height: 2px; bottom: -2px; left: 0; background-color: #ea580c;
+            transform-origin: bottom right; transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .group:hover .hover-underline { color: #ea580c; }
+        .group:hover .hover-underline::after { transform: scaleX(1); transform-origin: bottom left; }
+
+        .status-dot { transition: all 0.4s ease; }
+        .group:hover .status-dot {
+            background-color: #ea580c;
+            box-shadow: 0 0 0 5px rgba(234, 88, 12, 0.12);
+            transform: scale(1.2);
+        }
+
+        .img-premium { transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); filter: brightness(0.95); }
+        .group:hover .img-premium { filter: brightness(1); transform: scale(1.04); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Flash messages */
+        .flash-messages { margin-bottom: 1rem; }
+        .flash-message {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .flash-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .flash-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .flash-message.fade-out { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-200/50 px-4 sm:px-8 py-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="logo-container">
+                <span class="logo-share">share</span><span class="logo-drop">drop</span>
+                <span class="logo-zh">享印</span>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <div class="hidden md:flex space-x-10 text-[11px] font-bold tracking-[0.2em] uppercase text-slate-400">
+                    <a href="#" class="hover:text-accent transition-colors">归档</a>
+                    <a href="#" class="hover:text-accent transition-colors">实验室</a>
+                </div>
+                {% if current_user %}
+                <a href="{{ url_for('new_share') }}" class="bg-accent text-white px-6 py-2 rounded-full hover:bg-orange-700 transition-all shadow-lg shadow-orange-500/20 text-xs font-bold tracking-tighter italic active:scale-95">
+                    + new drop
+                </a>
+                <a href="{{ url_for('logout') }}" class="text-slate-400 hover:text-accent text-xs transition-colors">退出</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="bg-accent text-white px-6 py-2 rounded-full hover:bg-orange-700 transition-all shadow-lg shadow-orange-500/20 text-xs font-bold tracking-tighter italic active:scale-95">
+                    登录
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-14">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages max-w-7xl mx-auto">
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+            
+            <section class="col-span-1 lg:col-span-8 order-1">
+                
+                <div class="hidden sm:flex flex-col sm:flex-row justify-between items-end gap-4 mb-12">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tighter italic">当下所见</h2>
+                        <p class="text-slate-400 text-[10px] mt-1 font-bold uppercase tracking-[0.3em]">Curation of the moment</p>
+                    </div>
+                    <form method="get" class="relative w-full sm:w-64">
+                        <input type="text" name="q" placeholder="探索灵感..." value="{{ search or '' }}"
+                               class="w-full bg-slate-100 border-none rounded-full py-2.5 pl-5 pr-10 focus:ring-2 focus:ring-orange-500/10 outline-none text-sm transition-all">
+                        <i class="fa-solid fa-search absolute right-4 top-3.5 text-slate-300 text-xs"></i>
+                    </form>
+                </div>
+
+                <!-- Tags filter - Mobile -->
+                <div class="lg:hidden mb-12 overflow-x-auto no-scrollbar flex gap-3 pb-2 animate-item delay-1">
+                    <a href="{{ url_for('index') }}" class="flex-shrink-0 {% if not current_tag %}bg-accent text-white border-orange-200{% else %}bg-white border-slate-200 text-slate-500{% endif %} px-5 py-2 rounded-full text-xs font-bold shadow-sm transition-all">
+                        全部
+                    </a>
+                    {% for tag, count in all_tags_raw[:8] %}
+                    <a href="{{ url_for('index', tag=tag) }}" class="flex-shrink-0 {% if current_tag == tag %}bg-accent text-white border-orange-200{% else %}bg-white border-slate-200 text-slate-500{% endif %} px-5 py-2 rounded-full text-xs font-medium shadow-sm transition-all">
+                        {{ tag }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Share List -->
+                <div class="space-y-14">
+                    {% if shares %}
+                        {% for share in shares %}
+                        <article class="group relative animate-item {% if loop.index == 1 %}delay-1{% elif loop.index == 2 %}delay-2{% endif %}">
+                            {% if share.image_url %}
+                            <div class="flex flex-col gap-3">
+                                <div class="flex items-start gap-8">
+                                    <div class="status-dot mt-3 w-1.5 h-1.5 rounded-full bg-slate-300 flex-shrink-0"></div>
+                                    <div class="flex-1 min-w-0 transition-transform duration-300 lg:group-hover:translate-x-2">
+                                        {% if share.type == 'link' %}
+                                        <a href="{{ share.url }}" target="_blank" rel="noopener" class="text-xl font-bold text-slate-900 block leading-snug tracking-tight">
+                                            <span class="hover-underline">{{ share.title or share.url }}</span>
+                                        </a>
+                                        {% else %}
+                                        <h3 class="text-xl font-bold text-slate-900 block leading-snug tracking-tight">
+                                            <span class="hover-underline">{{ share.title or '灵感' }}</span>
+                                        </h3>
+                                        {% endif %}
+
+                                        <p class="mt-2 text-slate-500 text-[15px] leading-relaxed">
+                                            {% if share.tags %}
+                                            {% for tag in share.tags.split(',')[:2] %}
+                                            <span class="text-accent font-bold tracking-tighter">#{{ tag.strip() }}</span>
+                                            <span class="mx-2 text-slate-200">/</span>
+                                            {% endfor %}
+                                            {% endif %}
+                                            {% if share.description %}{{ share.description }}{% elif share.content %}{{ share.content[:100] }}{% endif %}
+                                        </p>
+
+                                        <div class="mt-4 flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                            <span>{{ share.created_at[:16] if share.created_at else '' }}</span>
+                                            <div class="flex gap-4 lowercase tracking-normal">
+                                                {% if current_user %}
+                                                <a href="{{ url_for('edit_share', id=share.id) }}" class="hover:text-accent transition-colors">编辑</a>
+                                                <a href="{{ url_for('delete_share', id=share.id) }}" class="hover:text-red-400 transition-colors" onclick="return confirm('确定删除？')">删除</a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 移动端：底部配图 -->
+                                <div class="lg:hidden pl-11">
+                                    <img src="{{ share.image_url }}" class="w-full h-36 object-cover rounded-lg" alt="">
+                                </div>
+                                <!-- 桌面端：右侧配图 -->
+                                <div class="hidden lg:block absolute right-0 top-0 w-48 h-32 overflow-hidden rounded-lg bg-slate-100 flex-shrink-0 transition-transform duration-300 group-hover:scale-[1.02]">
+                                    <img src="{{ share.image_url }}" class="img-premium w-full h-full object-cover" alt="">
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="flex items-start gap-8 transition-transform duration-300 lg:group-hover:translate-x-2">
+                                <div class="status-dot mt-3 w-1.5 h-1.5 rounded-full bg-slate-300 flex-shrink-0"></div>
+                                <div class="flex-1 min-w-0">
+                                    {% if share.type == 'link' %}
+                                    <a href="{{ share.url }}" target="_blank" rel="noopener" class="text-xl font-bold text-slate-900 block leading-snug tracking-tight">
+                                        <span class="hover-underline">{{ share.title or share.url }}</span>
+                                    </a>
+                                    {% else %}
+                                    <h3 class="text-xl font-bold text-slate-900 block leading-snug tracking-tight">
+                                        <span class="hover-underline">{{ share.title or '灵感' }}</span>
+                                    </h3>
+                                    {% endif %}
+
+                                    <p class="mt-2 text-slate-500 text-[15px] leading-relaxed">
+                                        {% if share.tags %}
+                                        {% for tag in share.tags.split(',')[:2] %}
+                                        <span class="text-accent font-bold tracking-tighter">#{{ tag.strip() }}</span>
+                                        <span class="mx-2 text-slate-200">/</span>
+                                        {% endfor %}
+                                        {% endif %}
+                                        {% if share.description %}{{ share.description }}{% elif share.content %}{{ share.content[:100] }}{% endif %}
+                                    </p>
+
+                                    <div class="mt-4 flex items-center gap-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                        <span>{{ share.created_at[:16] if share.created_at else '' }}</span>
+                                        <div class="flex gap-4 lowercase tracking-normal">
+                                            {% if current_user %}
+                                            <a href="{{ url_for('edit_share', id=share.id) }}" class="hover:text-accent transition-colors">编辑</a>
+                                            <a href="{{ url_for('delete_share', id=share.id) }}" class="hover:text-red-400 transition-colors" onclick="return confirm('确定删除？')">删除</a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </article>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-20 animate-item delay-1">
+                            <div class="text-6xl mb-4 opacity-20">📭</div>
+                            <p class="text-slate-400 text-lg">暂无分享内容</p>
+                            {% if current_user %}
+                            <a href="{{ url_for('new_share') }}" class="inline-block mt-6 bg-accent text-white px-8 py-3 rounded-full font-bold text-sm hover:bg-orange-700 transition-all">
+                                创建第一个分享
+                            </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pagination -->
+                {% if total > per_page %}
+                <div class="mt-16 flex justify-center gap-4">
+                    {% if page > 1 %}
+                    <a href="{{ url_for('index', page=page-1, tag=current_tag, q=search) }}" class="px-6 py-2 rounded-full border border-slate-200 text-slate-600 hover:border-accent hover:text-accent transition-all text-sm">
+                        上一页
+                    </a>
+                    {% endif %}
+                    <span class="px-6 py-2 text-slate-400 text-sm">
+                        {{ page }} / {{ ((total + per_page - 1) // per_page) }}
+                    </span>
+                    {% if page * per_page < total %}
+                    <a href="{{ url_for('index', page=page+1, tag=current_tag, q=search) }}" class="px-6 py-2 rounded-full border border-slate-200 text-slate-600 hover:border-accent hover:text-accent transition-all text-sm">
+                        下一页
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+            </section>
+
+            <!-- Sidebar: 目录索引（按首字母分区） -->
+            <aside class="hidden lg:block lg:col-span-4 border-l border-slate-200/50 pl-12 order-2 animate-item delay-2">
+                <h2 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-[0.4em] mb-8">标签</h2>
+
+                {% if tag_letter_groups %}
+                <div class="space-y-4">
+                    {% for letter, items in tag_letter_groups %}
+                    <div class="flex flex-wrap gap-x-3 gap-y-1.5">
+                        {% for tag, count in items %}
+                        <a href="{{ url_for('index', tag=tag) }}"
+                           class="text-[12px] font-medium tracking-tight transition-colors
+                                  {% if current_tag == tag %}text-accent font-semibold{% else %}text-slate-500 hover:text-accent{% endif %}">
+                            {% if loop.first %}<span class="text-accent font-bold">{{ tag[0] }}</span>{{ tag[1:] }}{% else %}{{ tag }}{% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="py-12 text-center">
+                    <p class="text-slate-300 text-sm">暂无标签</p>
+                </div>
+                {% endif %}
+            </aside>
+
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-8 py-20 border-t border-slate-100 mt-20 text-center animate-item delay-3">
+        <p class="text-slate-300 text-[10px] font-bold uppercase tracking-[0.5em]">
+            sharedrop collective &middot; 享印实验室 &copy; 2026
+        </p>
+    </footer>
+
+    <script>
+        // Flash messages auto-dismiss
+        document.querySelectorAll('.flash-message').forEach(function(el) {
+            setTimeout(function() {
+                el.classList.add('fade-out');
+                setTimeout(function() { el.remove(); }, 600);
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

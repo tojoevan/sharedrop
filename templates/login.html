@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - sharedrop 享印</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            background-color: #f9fafb; 
+            font-family: 'Inter', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; 
+            color: #334155; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .text-accent { color: #ea580c; }
+        .bg-accent { background-color: #ea580c; }
+        
+        .logo-share { font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -0.05em; }
+        .logo-drop { font-size: 1.6rem; font-weight: 400; color: #ea580c; margin-left: -0.02em; letter-spacing: -0.05em; }
+        .logo-zh { font-size: 0.9rem; font-weight: 300; color: #94a3b8; margin-left: 0.6rem; letter-spacing: 0.3em; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-item {
+            opacity: 0;
+            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #ea580c;
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+        }
+        .form-input::placeholder {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-200/50 px-4 sm:px-8 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="{{ url_for('index') }}" class="logo-container flex items-baseline cursor-pointer">
+                <span class="logo-share">share</span><span class="logo-drop">drop</span>
+                <span class="logo-zh">享印</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-md mx-auto px-4 py-20">
+        <div class="animate-item delay-1">
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tighter italic mb-2">欢迎回来</h1>
+            <p class="text-slate-400 text-sm mb-10">登录管理你的灵感归档</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-6 animate-item delay-1">
+                {% for category, message in messages %}
+                <div class="p-4 rounded-xl {% if category == 'error' %}bg-red-50 text-red-600 border border-red-100{% else %}bg-green-50 text-green-600 border border-green-100{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="space-y-5 animate-item delay-2">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">用户名</label>
+                <input type="text" name="username" class="form-input" placeholder="输入用户名" required autofocus>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">密码</label>
+                <input type="password" name="password" class="form-input" placeholder="输入密码" required>
+            </div>
+            
+            <button type="submit" class="w-full bg-accent text-white py-4 rounded-xl font-bold text-sm tracking-tight hover:bg-orange-700 transition-all shadow-lg shadow-orange-500/20 active:scale-[0.98]">
+                登录
+            </button>
+        </form>
+
+        <div class="mt-10 text-center animate-item delay-3">
+            <a href="{{ url_for('index') }}" class="text-slate-400 hover:text-accent text-sm transition-colors">
+                ← 返回首页
+            </a>
+        </div>
+    </main>
+
+</body>
+</html>
